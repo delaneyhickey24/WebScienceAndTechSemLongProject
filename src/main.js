@@ -1,3 +1,7 @@
+/* AccessCS client-side event handlers.
+   Everything interactive lives here. Without JavaScript the page shows the
+   <noscript> note and the server-rendered /api/browse fallback instead. */
+
 /* ================= Helpers ================= */
 const MAX_PREVIEW = 140;
 let currentUser = null;
@@ -35,6 +39,7 @@ function showAuthMessage(text, isError = false) {
   authMessage.classList.toggle('error', isError);
 }
 
+// Forms are `hidden` in the HTML; this is what reveals them.
 async function updateAuthUI() {
   const data = await fetch('/api/me', { credentials: 'same-origin' }).then(readJson);
   currentUser = data.user;
@@ -153,8 +158,9 @@ async function loadPosts() {
     renderList('discuss', discussions);
   } catch (error) {
     console.error(error);
-    document.querySelector('#projects .grid')
-      .replaceChildren(emptyNote('Could not load posts. Check that the server is running.'));
+    document.querySelector('#projects .grid').replaceChildren(
+      emptyNote('Could not load posts. You can still use the plain version at /api/browse.')
+    );
   }
 }
 
@@ -164,6 +170,7 @@ document.querySelectorAll('.submit-form').forEach(form => {
   const button = form.querySelector('button[type="submit"]');
   const label = button.textContent;
 
+  // Live character counter on the description box
   const textarea = form.querySelector('textarea');
   if (textarea) {
     const counter = document.createElement('span');
@@ -206,6 +213,7 @@ document.querySelectorAll('.submit-form').forEach(form => {
 const dialog = document.querySelector('#project-dialog');
 const joinLink = dialog.querySelector('.join');
 
+// One delegated listener covers every card, including ones added later.
 document.querySelector('#projects .grid').addEventListener('click', event => {
   const button = event.target.closest('button.info');
   if (!button) return;
@@ -222,6 +230,7 @@ document.querySelector('#projects .grid').addEventListener('click', event => {
   dialog.showModal();
 });
 
+// Close on backdrop click, Close button, or the sign-in link.
 dialog.addEventListener('click', event => {
   if (event.target === dialog || event.target.closest('[data-close]')) dialog.close();
 });
@@ -234,7 +243,10 @@ const observer = new IntersectionObserver(entries => {
     navLinks.forEach(a => a.toggleAttribute('aria-current', a.hash === `#${entry.target.id}`));
   }
 }, { rootMargin: '-40% 0px -55% 0px' });
-navLinks.forEach(a => { const t = document.querySelector(a.hash); if (t) observer.observe(t); });
+navLinks.forEach(a => {
+  const target = document.querySelector(a.hash);
+  if (target) observer.observe(target);
+});
 
 /* ================= Start ================= */
 (async function start() {

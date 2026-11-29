@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="images/png" href="/images/accessCSfavicon.png"/>
+  <link rel="icon" type="image/png" href="/images/accessCSfavicon.png"/>
   <title>AccessCS — Projects & Opportunities</title>
   <link href="/stylepage.css" rel="stylesheet">
 </head>
@@ -25,86 +25,64 @@
 
   <section class="hero" id="about">
     <div class="about">
-      <img src="images/TopImgAccessCS.png" alt="top collage of computer science images">
+      <img src="images/TopImgAccessCS.png" alt="About AccessCS: a one stop shop for college level computer scientists and software engineers to meet up and collaborate on projects and discussion boards, and to find internships and job opportunities.">
     </div>
   </section>
 
   <main>
+    <!-- Shown only when JavaScript is off -->
+    <noscript>
+      <div class="noscript-note" role="note">
+        <p>
+          JavaScript is turned off, so signing in and posting are unavailable.
+          You can still <a href="/api/browse">browse all projects, opportunities and discussions</a>
+          in the plain version of the site.
+        </p>
+      </div>
+    </noscript>
+
     <section class="login-section" id="login">
       <div>
         <div class="login-box">
           <h2>Welcome to AccessCS</h2>
 
-          <form id="login-form" class="login-form">
+          <!-- Forms start hidden; main.js reveals them. No JS = no dead forms. -->
+          <form id="login-form" class="login-form" hidden>
             <h3>Sign in</h3>
 
             <div class="form-group">
               <label for="login-username">Email or username</label>
-              <input
-                type="text"
-                id="login-username"
-                name="username"
-                autocomplete="username"
-                required
-              >
+              <input type="text" id="login-username" name="username" autocomplete="username" required>
             </div>
             <br>
 
             <div class="form-group">
               <label for="login-password">Password</label>
-              <input
-                type="password"
-                id="login-password"
-                name="password"
-                autocomplete="current-password"
-                required
-              >
+              <input type="password" id="login-password" name="password" autocomplete="current-password" required>
             </div>
             <br>
 
             <button type="submit">Sign in</button>
           </form>
 
-          <form id="register-form" class="login-form">
+          <form id="register-form" class="login-form" hidden>
             <h3>Create an account</h3>
 
             <div class="form-group">
               <label for="register-username">Username</label>
-              <input
-                type="text"
-                id="register-username"
-                name="username"
-                autocomplete="username"
-                required
-                minlength="3"
-                maxlength="40"
-              >
+              <input type="text" id="register-username" name="username" autocomplete="username" required minlength="3" maxlength="40">
             </div>
             <br>
 
             <div class="form-group">
               <label for="register-email">Email</label>
-              <input
-                type="email"
-                id="register-email"
-                name="email"
-                autocomplete="email"
-                required
-                maxlength="254"
-              >
+              <input type="email" id="register-email" name="email" autocomplete="email" required maxlength="254">
             </div>
             <br>
 
             <div class="form-group">
               <label for="register-password">Password (at least 12 characters)</label>
-              <input
-                type="password"
-                id="register-password"
-                name="password"
-                autocomplete="new-password"
-                required
-                minlength="12"
-              >
+              <input type="password" id="register-password" name="password" autocomplete="new-password" required minlength="12">
             </div>
             <br>
 
@@ -119,7 +97,8 @@
 
     <section class="projects section" id="projects">
       <h2>Active Projects</h2>
-      <p>Browse open projects. Sign in to submit one.</p>
+      <p>Browse open projects.</p>
+      <p class="signin-hint" hidden>Sign in to submit one.</p>
 
       <form class="submit-form" data-type="project" hidden>
         <h3>Submit a project</h3>
@@ -146,7 +125,8 @@
 
     <section class="opport section" id="opport">
       <h2>Opportunities</h2>
-      <p>Browse open opportunities. Sign in to submit one.</p>
+      <p>Browse open opportunities.</p>
+      <p class="signin-hint" hidden>Sign in to submit one.</p>
 
       <form class="submit-form" data-type="opportunity" hidden>
         <h3>Submit an opportunity</h3>
@@ -172,7 +152,8 @@
 
     <section class="discuss section" id="discuss">
       <h2>Discussions</h2>
-      <p>Browse CS discussions. Sign in to start one.</p>
+      <p>Browse CS discussions.</p>
+      <p class="signin-hint" hidden>Sign in to start one.</p>
 
       <form class="submit-form" data-type="discussion" hidden>
         <h3>Start a discussion</h3>
@@ -197,6 +178,17 @@
     </section>
   </main>
 
+  <!-- Project details dialog (opened by main.js) -->
+  <dialog id="project-dialog" aria-labelledby="dialog-title">
+    <h3 id="dialog-title"></h3>
+    <img class="dialog-image" alt="" hidden>
+    <p class="dialog-desc"></p>
+    <p>
+      <a class="join" href="#login" data-close hidden>Sign in to join this project</a>
+    </p>
+    <button type="button" data-close>Close</button>
+  </dialog>
+
   <footer class="footer">
     <div class="credits">
       <span>
@@ -206,190 +198,7 @@
     </div>
   </footer>
 
-  <script>
-    const authMessage = document.querySelector("#auth-message");
-    const loginForm = document.querySelector("#login-form");
-    const registerForm = document.querySelector("#register-form");
-    const logoutButton = document.querySelector("#logout-button");
-
-    function showAuthMessage(message) {
-      authMessage.textContent = message;
-    }
-
-    async function readJsonResponse(response) {
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(data.error || "Request failed.");
-      }
-      return data;
-    }
-
-    async function updateAuthUI() {
-      const response = await fetch("/api/me", {
-        credentials: "same-origin"
-      });
-      const data = await readJsonResponse(response);
-      const loggedIn = Boolean(data.user);
-
-      loginForm.hidden = loggedIn;
-      registerForm.hidden = loggedIn;
-      logoutButton.hidden = !loggedIn;
-
-      document.querySelectorAll(".submit-form").forEach(form => {
-        form.hidden = !loggedIn;
-      });
-
-      if (loggedIn) {
-        showAuthMessage("Signed in as " + data.user.username + ".");
-      }
-    }
-
-    loginForm.addEventListener("submit", async event => {
-      event.preventDefault();
-
-      const fields = new FormData(loginForm);
-
-      try {
-        await readJsonResponse(await fetch("/api/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "same-origin",
-          body: JSON.stringify({
-            username: fields.get("username"),
-            password: fields.get("password")
-          })
-        }));
-
-        loginForm.reset();
-        await updateAuthUI();
-      } catch (error) {
-        showAuthMessage(error.message);
-      }
-    });
-
-    registerForm.addEventListener("submit", async event => {
-      event.preventDefault();
-
-      const fields = new FormData(registerForm);
-
-      try {
-        await readJsonResponse(await fetch("/api/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "same-origin",
-          body: JSON.stringify({
-            username: fields.get("username"),
-            email: fields.get("email"),
-            password: fields.get("password")
-          })
-        }));
-
-        registerForm.reset();
-        await updateAuthUI();
-      } catch (error) {
-        showAuthMessage(error.message);
-      }
-    });
-
-    logoutButton.addEventListener("click", async () => {
-      try {
-        const response = await fetch("/api/logout", {
-          method: "POST",
-          credentials: "same-origin"
-        });
-        await readJsonResponse(response);
-        await updateAuthUI();
-        showAuthMessage("You are logged out.");
-      } catch (error) {
-        showAuthMessage(error.message);
-      }
-    });
-
-    document.querySelectorAll(".submit-form").forEach(form => {
-      form.addEventListener("submit", async event => {
-        event.preventDefault();
-
-        const fields = new FormData(form);
-        const message = form.querySelector(".form-message");
-
-        try {
-          await readJsonResponse(await fetch("/api/data", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "same-origin",
-            body: JSON.stringify({
-              type: form.dataset.type,
-              title: fields.get("title"),
-              description: fields.get("description"),
-              image: fields.get("image") || ""
-            })
-          }));
-
-          form.reset();
-          message.textContent = "Submitted.";
-          await loadPosts();
-        } catch (error) {
-          message.textContent = error.message;
-        }
-      });
-    });
-
-    function addTextElement(parent, tag, text) {
-      const element = document.createElement(tag);
-      element.textContent = text;
-      parent.appendChild(element);
-      return element;
-    }
-
-    async function loadPosts() {
-      for (const type of ["project", "opportunity", "discussion"]) {
-        const response = await fetch(
-          "/api/data?type=" + encodeURIComponent(type),
-          { credentials: "same-origin" }
-        );
-        const posts = await readJsonResponse(response);
-
-        const containerId = {
-          project: "projects-list",
-          opportunity: "opportunities-list",
-          discussion: "discussions-list"
-        }[type];
-
-        const container = document.getElementById(containerId);
-        container.replaceChildren();
-
-        for (const post of posts) {
-          const item = type === "project"
-            ? document.createElement("article")
-            : document.createElement("li");
-
-          addTextElement(item, "h3", post.title);
-          addTextElement(item, "p", post.description);
-
-          if (type === "project" && post.image) {
-            const image = document.createElement("img");
-            image.src = post.image;
-            image.alt = "";
-            image.loading = "lazy";
-            item.appendChild(image);
-          }
-
-          container.appendChild(item);
-        }
-      }
-    }
-
-    async function startPage() {
-      try {
-        await updateAuthUI();
-        await loadPosts();
-      } catch (error) {
-        showAuthMessage(error.message);
-      }
-    }
-
-    startPage();
-  </script>
+  <!-- type="module" is deferred automatically and is bundled by Vite -->
+  <script type="module" src="/main.js"></script>
 </body>
 </html>
-
