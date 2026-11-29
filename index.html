@@ -44,53 +44,7 @@
     <section class="login-section" id="login">
       <div>
         <div class="login-box">
-          <h2>Welcome to AccessCS</h2>
-
-          <!-- Forms start hidden; main.js reveals them. No JS = no dead forms. -->
-          <form id="login-form" class="login-form" hidden>
-            <h3>Sign in</h3>
-
-            <div class="form-group">
-              <label for="login-username">Email or username</label>
-              <input type="text" id="login-username" name="username" autocomplete="username" required>
-            </div>
-            <br>
-
-            <div class="form-group">
-              <label for="login-password">Password</label>
-              <input type="password" id="login-password" name="password" autocomplete="current-password" required>
-            </div>
-            <br>
-
-            <button type="submit">Sign in</button>
-          </form>
-
-          <form id="register-form" class="login-form" hidden>
-            <h3>Create an account</h3>
-
-            <div class="form-group">
-              <label for="register-username">Username</label>
-              <input type="text" id="register-username" name="username" autocomplete="username" required minlength="3" maxlength="40">
-            </div>
-            <br>
-
-            <div class="form-group">
-              <label for="register-email">Email</label>
-              <input type="email" id="register-email" name="email" autocomplete="email" required maxlength="254">
-            </div>
-            <br>
-
-            <div class="form-group">
-              <label for="register-password">Password (at least 12 characters)</label>
-              <input type="password" id="register-password" name="password" autocomplete="new-password" required minlength="12">
-            </div>
-            <br>
-
-            <button type="submit">Create account</button>
-          </form>
-
-          <button type="button" id="logout-button" hidden>Log out</button>
-          <p id="auth-message" aria-live="polite"></p>
+          <div id="auth-root"></div>
         </div>
       </div>
     </section>
@@ -199,6 +153,6 @@
   </footer>
 
   <!-- type="module" is deferred automatically and is bundled by Vite -->
-  <script type="module" src="/main.js"></script>
+  /src/main.js <script type="module" src="/authMain.jsx"></script>
 </body>
 </html>
