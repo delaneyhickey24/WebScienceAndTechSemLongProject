@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { fetchCurrentUser, postJson } from './auth.jsx';
+import { fetchCurrentUser, postJson } from './authMain.jsx';
 
 export default function AuthStatus() {
   // undefined = still checking, null = logged out, object = logged in
