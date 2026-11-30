@@ -13,3 +13,14 @@ Solution:
 	Users could contact each other through the website as to avoid the sharing of personal information like social media accounts with others for user protection. 
 
 	There can also be a historical page where you may visit past projects and see success or fail stories for each. The expectation is that users would be posting consistent updates for their projects.
+
+Run Instructions:
+	1. Install NodeJS
+	2. Using npm (Node Package Manager) install the subsequent libraries:
+		- Vite
+		- Express
+	3. First locally run the DB connection using the command:
+		node --env-file=.env server.js
+	4. Run the server using the command:
+		npm run dev
+	5. Visit the website and enjoy!
