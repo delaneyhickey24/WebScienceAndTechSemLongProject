@@ -1,3 +1,4 @@
+import { postJson, readJson } from '../authApi.js';
 /* AccessCS client-side event handlers.
    Everything interactive lives here. Without JavaScript the page shows the
    <noscript> note and the server-rendered /api/browse fallback instead. */
@@ -6,21 +7,6 @@
 const MAX_PREVIEW = 140;
 let currentUser = null;
 
-async function readJson(response) {
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || 'Request failed.');
-  return data;
-}
-
-function postJson(url, body) {
-  return fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'same-origin',
-    body: JSON.stringify(body),
-  }).then(readJson);
-}
-
 function emptyNote(text) {
   const p = document.createElement('p');
   p.className = 'empty';
@@ -28,62 +14,22 @@ function emptyNote(text) {
   return p;
 }
 
-/* ================= Auth ================= */
-const authMessage = document.querySelector('#auth-message');
-const loginForm = document.querySelector('#login-form');
-const registerForm = document.querySelector('#register-form');
-const logoutButton = document.querySelector('#logout-button');
+function syncAuthUI(user) {
+  currentUser = user;
 
-function showAuthMessage(text, isError = false) {
-  authMessage.textContent = text;
-  authMessage.classList.toggle('error', isError);
-}
+  const loggedIn = Boolean(user);
 
-// Forms are `hidden` in the HTML; this is what reveals them.
-async function updateAuthUI() {
-  const data = await fetch('/api/me', { credentials: 'same-origin' }).then(readJson);
-  currentUser = data.user;
-  const loggedIn = Boolean(currentUser);
+  document.querySelectorAll('.submit-form').forEach(form => {
+    form.hidden = !loggedIn;
+  });
 
-  loginForm.hidden = loggedIn;
-  registerForm.hidden = loggedIn;
-  logoutButton.hidden = !loggedIn;
-  document.querySelectorAll('.submit-form').forEach(f => { f.hidden = !loggedIn; });
-  document.querySelectorAll('.signin-hint').forEach(p => { p.hidden = loggedIn; });
-
-  if (loggedIn) showAuthMessage(`Signed in as ${currentUser.username}.`);
-}
-
-function wireAuthForm(form, url, fields) {
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    const data = new FormData(form);
-    const button = form.querySelector('button[type="submit"]');
-    button.disabled = true;
-    try {
-      await postJson(url, Object.fromEntries(fields.map(f => [f, data.get(f)])));
-      form.reset();
-      showAuthMessage('');
-      await updateAuthUI();
-    } catch (error) {
-      showAuthMessage(error.message, true);
-    } finally {
-      button.disabled = false;
-    }
+  document.querySelectorAll('.signin-hint').forEach(hint => {
+    hint.hidden = loggedIn;
   });
 }
 
-wireAuthForm(loginForm, '/api/login', ['username', 'password']);
-wireAuthForm(registerForm, '/api/register', ['username', 'email', 'password']);
-
-logoutButton.addEventListener('click', async () => {
-  try {
-    await postJson('/api/logout', {});
-    await updateAuthUI();
-    showAuthMessage('You are logged out.');
-  } catch (error) {
-    showAuthMessage(error.message, true);
-  }
+window.addEventListener('auth-changed', event => {
+  syncAuthUI(event.detail?.user ?? null);
 });
 
 /* ================= Posts ================= */
@@ -248,8 +194,4 @@ navLinks.forEach(a => {
   if (target) observer.observe(target);
 });
 
-/* ================= Start ================= */
-(async function start() {
-  try { await updateAuthUI(); } catch (error) { showAuthMessage(error.message, true); }
-  await loadPosts();
-})();
+loadPosts();

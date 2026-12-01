@@ -2,12 +2,13 @@ require("dotenv").config();
 const express = require('express');
 const { MongoClient } = require('mongodb');
 const bcrypt = require('bcryptjs');
+const path = require('node:path');
 const session = require('express-session');
 const { MongoStore } = require('connect-mongo');
 const app = express();
 
 app.use(express.json({ limit: '20kb' }));
-app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, 'dist')));
 
 const uri = process.env.MONGODB_URI;
 const sessionSecret = process.env.SESSION_SECRET;

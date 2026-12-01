@@ -1,4 +1,8 @@
 import { createRoot } from 'react-dom/client';
 import AuthStatus from './authStatus.jsx';
 
-createRoot(document.getElementById('auth-root')).render(<AuthStatus />);
+const root = document.getElementById('auth-root');
+
+if (root) {
+  createRoot(root).render(<AuthStatus />);
+}
